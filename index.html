@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Singapore Food Wheel helps you decide where to eat with a dramatic animated food spinner."
+    />
+    <title>Singapore Food Wheel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <canvas class="confetti-layer" id="confettiCanvas" aria-hidden="true"></canvas>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#wheel" aria-label="Singapore Food Wheel home">
+          <span class="brand-mark">SF</span>
+          <span>
+            <span class="brand-title">Singapore Food Wheel</span>
+            <span class="brand-subtitle">Lunch, dinner, supper, settled.</span>
+          </span>
+        </a>
+
+        <nav class="mode-tabs" aria-label="App modes">
+          <button class="mode-tab is-active" data-view="spin" type="button">Spin</button>
+          <button class="mode-tab" data-view="shortlist" type="button">
+            Shortlist <span id="shortlistCount">0</span>
+          </button>
+          <button class="mode-tab" data-view="group" type="button">Group</button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="view is-active" id="view-spin" aria-labelledby="spinTitle">
+          <div class="hero-grid">
+            <section class="spin-stage" id="wheel">
+              <div class="stage-light"></div>
+              <div class="hawker-awning" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+
+              <div class="wheel-copy">
+                <p class="kicker">Singapore-only picks</p>
+                <h1 id="spinTitle">Spin first. Debate less.</h1>
+                <p id="wheelStatus">Pick an area or use location, then let the wheel choose.</p>
+              </div>
+
+              <div class="wheel-wrap" aria-label="Animated food selection wheel">
+                <div class="pointer" aria-hidden="true">
+                  <span></span>
+                </div>
+                <canvas id="wheelCanvas" width="720" height="720"></canvas>
+                <button id="spinButton" class="spin-button" type="button">
+                  <span>Spin</span>
+                </button>
+                <div class="steam steam-one" aria-hidden="true"></div>
+                <div class="steam steam-two" aria-hidden="true"></div>
+              </div>
+
+              <div class="result-strip" id="quickResult" aria-live="polite">
+                <span class="strip-label">Current wheel</span>
+                <strong id="candidateCount">0 places</strong>
+                <span id="wheelContext">Manual area mode</span>
+              </div>
+            </section>
+
+            <aside class="control-panel" aria-label="Food wheel controls">
+              <div class="panel-section location-section">
+                <div class="section-heading">
+                  <span>Location</span>
+                  <label class="switch">
+                    <input id="locationToggle" type="checkbox" />
+                    <span class="switch-track"><span class="switch-thumb"></span></span>
+                    <span class="switch-label">Use my location</span>
+                  </label>
+                </div>
+                <p class="status-line" id="locationStatus">Manual area selection is active.</p>
+                <label class="select-label" for="areaSelect">Area</label>
+                <select id="areaSelect"></select>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-heading">
+                  <span>Filters</span>
+                  <button id="clearFilters" class="text-button" type="button">Clear</button>
+                </div>
+                <div class="filter-grid" id="filterGrid" aria-label="Food filters"></div>
+              </div>
+
+              <div class="panel-section lunch-readout">
+                <div>
+                  <span class="readout-label">Spin pool</span>
+                  <strong id="poolSummary">Loading places</strong>
+                </div>
+                <div>
+                  <span class="readout-label">Mode</span>
+                  <strong id="modeSummary">Standard</strong>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-shortlist" aria-labelledby="shortlistTitle">
+          <div class="view-panel">
+            <div class="view-head">
+              <div>
+                <p class="kicker">Shortlist mode</p>
+                <h2 id="shortlistTitle">Final wheel, only the serious contenders.</h2>
+              </div>
+              <button id="shortlistSpinButton" class="primary-action" type="button">Spin shortlist</button>
+            </div>
+            <div class="shortlist-layout">
+              <div>
+                <p class="panel-note">
+                  Save places while spinning, then run the decisive final wheel for the table.
+                </p>
+                <div class="saved-list" id="shortlistList"></div>
+              </div>
+              <div class="mini-wheel-panel">
+                <canvas id="shortlistCanvas" width="420" height="420" aria-label="Shortlist wheel"></canvas>
+                <p id="shortlistStatus">Add at least two places to unlock this wheel.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-group" aria-labelledby="groupTitle">
+          <div class="view-panel group-panel">
+            <div class="view-head">
+              <div>
+                <p class="kicker">Group mode</p>
+                <h2 id="groupTitle">One shared wheel for the chat.</h2>
+              </div>
+              <button id="copyInvite" class="primary-action" type="button">Copy invite</button>
+            </div>
+
+            <div class="group-grid">
+              <section class="group-column">
+                <div class="invite-card">
+                  <span class="readout-label">Room code</span>
+                  <strong id="roomCode">SG-735</strong>
+                  <p>Friends can add places, veto outliers, vote categories, then spin the same wheel.</p>
+                </div>
+
+                <form class="add-place-form" id="groupForm">
+                  <label for="groupPlace">Add a place</label>
+                  <div>
+                    <input id="groupPlace" name="groupPlace" placeholder="e.g. supper prata at Jalan Kayu" />
+                    <button type="submit">Add</button>
+                  </div>
+                </form>
+
+                <div class="vote-row" id="groupVotes" aria-label="Group category votes"></div>
+              </section>
+
+              <section class="group-column">
+                <div class="section-heading">
+                  <span>Shared wheel</span>
+                  <button id="groupSpinButton" class="text-button" type="button">Spin group</button>
+                </div>
+                <div class="mini-wheel-panel group-wheel-panel">
+                  <canvas id="groupCanvas" width="420" height="420" aria-label="Group shared wheel"></canvas>
+                </div>
+                <div class="group-list" id="groupList"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="result-dialog" id="resultDialog">
+      <div class="dialog-glow" aria-hidden="true"></div>
+      <button class="dialog-close" id="closeDialog" type="button" aria-label="Close result">x</button>
+      <div class="result-reveal">
+        <p class="kicker" id="resultKicker">The wheel says</p>
+        <h2 id="resultName">Place name</h2>
+        <div class="meta-row" id="resultMeta"></div>
+        <dl class="result-details">
+          <div>
+            <dt>Best order</dt>
+            <dd id="resultDish"></dd>
+          </div>
+          <div>
+            <dt>Vibe</dt>
+            <dd id="resultVibe"></dd>
+          </div>
+          <div>
+            <dt>Why this pick</dt>
+            <dd id="resultWhy"></dd>
+          </div>
+        </dl>
+        <div class="action-row">
+          <a id="goHereButton" class="primary-action" href="#" target="_blank" rel="noreferrer">Go Here</a>
+          <button id="spinAgainButton" class="secondary-action" type="button">Spin Again</button>
+        </div>
+        <div class="action-row compact">
+          <button id="saveButton" class="text-button" type="button">Save</button>
+          <button id="shortlistButton" class="text-button" type="button">Shortlist</button>
+          <button id="shareButton" class="text-button" type="button">Share</button>
+          <button id="removeButton" class="text-button danger" type="button">Remove</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
